@@ -1,0 +1,111 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "circuitName": {
+            "type": "string",
+            "defaultValue": "TestERCircuit",
+            "metadata": {
+                "description": "Name of the ExpressRoute circuit"
+            }
+        },
+        "location": {
+            "type": "string",
+            "defaultValue": "canadacentral",
+            "metadata": {
+                "description": "Azure region for the circuit"
+            }
+        },
+        "serviceProviderName": {
+            "type": "string",
+            "defaultValue": "Equinix",
+            "metadata": {
+                "description": "Name of the connectivity provider"
+            }
+        },
+        "peeringLocation": {
+            "type": "string",
+            "defaultValue": "Toronto",
+            "metadata": {
+                "description": "Physical peering location"
+            }
+        },
+        "bandwidthInMbps": {
+            "type": "int",
+            "defaultValue": 50,
+            "metadata": {
+                "description": "Bandwidth in Mbps"
+            }
+        },
+        "skuTier": {
+            "type": "string",
+            "defaultValue": "Standard",
+            "allowedValues": [ "Local", "Standard", "Premium" ],
+            "metadata": {
+                "description": "SKU tier: Local, Standard, or Premium"
+            }
+        },
+        "skuFamily": {
+            "type": "string",
+            "defaultValue": "MeteredData",
+            "allowedValues": [ "MeteredData", "UnlimitedData" ],
+            "metadata": {
+                "description": "Billing model: MeteredData or UnlimitedData"
+            }
+        },
+        "allowClassicOperations": {
+            "type": "bool",
+            "defaultValue": false,
+            "metadata": {
+                "description": "Allow classic virtual networks to link to the circuit"
+            }
+        }
+    },
+    "variables": {
+        "skuName": "[concat(parameters('skuTier'), '_', parameters('skuFamily'))]"
+    },
+    "resources": [
+        {
+            "type": "Microsoft.Network/expressRouteCircuits",
+            "apiVersion": "2025-05-01",
+            "name": "[parameters('circuitName')]",
+            "location": "[parameters('location')]",
+            "tags": {},
+            "sku": {
+                "name": "[variables('skuName')]",
+                "tier": "[parameters('skuTier')]",
+                "family": "[parameters('skuFamily')]"
+            },
+            "properties": {
+                "serviceProviderProperties": {
+                    "serviceProviderName": "[parameters('serviceProviderName')]",
+                    "peeringLocation": "[parameters('peeringLocation')]",
+                    "bandwidthInMbps": "[parameters('bandwidthInMbps')]"
+                },
+                "allowClassicOperations": "[parameters('allowClassicOperations')]"
+            }
+        }
+    ],
+    "outputs": {
+        "circuitId": {
+            "type": "string",
+            "value": "[resourceId('Microsoft.Network/expressRouteCircuits', parameters('circuitName'))]"
+        },
+        "serviceKey": {
+            "type": "string",
+            "value": "[reference(parameters('circuitName')).serviceKey]"
+        },
+        "provisioningState": {
+            "type": "string",
+            "value": "[reference(parameters('circuitName')).provisioningState]"
+        },
+        "circuitProvisioningState": {
+            "type": "string",
+            "value": "[reference(parameters('circuitName')).circuitProvisioningState]"
+        },
+        "serviceProviderProvisioningState": {
+            "type": "string",
+            "value": "[reference(parameters('circuitName')).serviceProviderProvisioningState]"
+        }
+    }
+}
